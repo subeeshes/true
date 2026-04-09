@@ -1,0 +1,39 @@
+---
+description: API testing patterns with typed helpers and Zod validation
+globs: ["tests/api/**/*.ts", "fixtures/api/**/*.ts"]
+---
+
+# API Testing
+
+## API Helper (`fixtures/api/api-request.helper.ts`)
+- Typed methods: `apiGet<T>`, `apiPost<T>`, `apiPut<T>`, `apiDelete`
+- `parseJson<T>` throws on non-JSON responses
+- Returns `{ status, body, headers }`
+
+## Zod Schemas (`fixtures/api/schemas/`)
+- Define response shapes with `z.object()`
+- Export both schema and inferred type: `type X = z.infer<typeof XSchema>`
+- Use `schema.parse(body)` for runtime validation in specs
+
+## API Spec Rules
+- API-only specs import from `@playwright/test` directly (documented exception)
+- Use `test.step()` for status check, schema validation, and field assertions
+- Tag with `@api`
+
+## Correct Example
+```typescript
+import { test, expect } from '@playwright/test';
+import { apiGet } from '../../fixtures/api/api-request.helper.js';
+import { UserResponseSchema, type UserResponse } from '../../fixtures/api/schemas/example.schema.js';
+
+test('GET /users/1', { tag: '@api' }, async ({ request }) => {
+    const { status, body } = await apiGet<UserResponse>(request, '/api/users/1');
+    expect(status).toBe(200);
+    expect(UserResponseSchema.parse(body)).toBeTruthy();
+});
+```
+
+## Adding a New Schema
+1. Create `fixtures/api/schemas/{name}.schema.ts`
+2. Define Zod schema + export `z.infer` type
+3. Import in spec and call `schema.parse(body)`

@@ -1,0 +1,47 @@
+---
+description: Test data strategy — factories, static JSON, seeded credentials
+globs: ["test-data/**/*.ts", "test-data/**/*.json", "tests/**/*.ts"]
+---
+
+# Test Data Strategy
+
+## Three Categories
+
+| Category | Source | Use case |
+|---|---|---|
+| Seeded credentials | `.env` / env vars | Auth setup, login specs |
+| Factory data | `@faker-js/faker` | Non-auth scenarios (profiles, articles) |
+| Static edge cases | JSON files | Negative tests, boundary values |
+
+## Rules
+- **Never** use Faker-generated credentials for login/auth tests
+- Login specs use `envConfig.auth.username` / `envConfig.auth.password`
+- Factories generate parallel-safe unique data
+- Static JSON files live in `test-data/static/`
+
+## Factories (`test-data/factories/`)
+- Class with static methods returning plain objects
+- File naming: `{name}.factory.ts` → `UserFactory`
+- Use descriptive method names: `newProfile()`, `newArticle()`
+
+## Correct Example
+```typescript
+import { faker } from '@faker-js/faker';
+
+export class UserFactory {
+    static newProfile(): { displayName: string; bio: string; email: string } {
+        return {
+            displayName: faker.person.fullName(),
+            bio: faker.lorem.sentence(),
+            email: faker.internet.email(),
+        };
+    }
+}
+```
+
+## Incorrect Example
+```typescript
+// BAD: Faker for login credentials
+const username = faker.internet.username();
+await authFlow.loginAs(username, faker.internet.password());
+```

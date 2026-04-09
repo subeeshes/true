@@ -1,0 +1,60 @@
+---
+description: Master AI rules for the Playwright web automation framework
+globs: ["**/*.ts"]
+---
+
+# Playwright Framework – AI Orchestrator
+
+This project uses a **Page → Flow → Spec** layered architecture with Playwright + TypeScript.
+
+## Constitution
+
+### MUST
+- Import `test` and `expect` from `fixtures/base.fixture.ts` for all UI/E2E specs
+- Exception: API-only specs may import from `@playwright/test` directly
+- Follow Page → Flow → Spec layering (no assertions in pages or flows)
+- Use user-facing locators (`getByRole` first, then `getByLabel`, `getByPlaceholder`, `getByText`, `getByTestId`)
+- Use web-first assertions only (`await expect(locator).toBeVisible()`)
+- Use `async` return types on all Playwright interaction methods
+- Validate API responses with Zod schemas
+- Use seeded env credentials for auth tests, Faker for non-auth data creation
+- Tag every test with at least one tag (`@smoke`, `@regression`, `@critical`, `@api`, `@visual`, `@a11y`)
+- Use explicit TypeScript return types on all public methods
+
+### SHOULD
+- Use `test.step()` for logical grouping inside specs
+- Use Faker factories for non-auth test data
+- Use enums for routes, endpoints, and constants
+- Name flow methods as actions (`loginAs`, `attemptLogin`, `goToHome`), never as assertions
+- Use `test.slow()` for known slow tests
+- Use `test.fixme()` for known broken tests
+- Use `percyCSS` to hide dynamic content in Percy snapshots
+- Run visual tests through `percy exec` CLI wrapper
+
+### WON'T
+- Use XPath selectors (absolute ban)
+- Use CSS class/ID selectors without a justification comment
+- Use `page.waitForTimeout()` (hard waits)
+- Use `any` type
+- Use `page.pause()` in committed code
+- Put assertions (`expect()`) in page objects or flows
+- Put direct DOM interactions (`page.locator()`, `page.getByRole()`) in spec files
+- Use Faker-generated credentials for login/auth tests
+- Use `test.skip()` — use `test.fixme()` instead
+
+## Workflow
+1. Identify the layer (page, flow, or spec)
+2. Check the skill file for that layer
+3. Generate code following the rules above
+4. Verify: no assertions in pages/flows, no DOM in specs, correct imports
+
+## Skill Files
+- `selectors.mdc` — locator priority and forbidden patterns
+- `page-objects.mdc` — POM structure and rules
+- `fixtures.mdc` — fixture creation and registration
+- `test-standards.mdc` — Page → Flow → Spec, imports, assertions, tagging
+- `api-testing.mdc` — API helper, Zod schemas
+- `data-strategy.mdc` — factories, static data, seeded credentials
+- `visual-testing.mdc` — Percy setup and usage
+- `accessibility.mdc` — axe-core and ARIA snapshots
+- `timeouts-retries.mdc` — timeout hierarchy and retry strategy

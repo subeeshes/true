@@ -1,0 +1,38 @@
+---
+description: Locator strategy and selector rules for Playwright page objects
+globs: ["pages/**/*.ts", "pages/components/**/*.ts"]
+---
+
+# Locator Strategy
+
+## Priority Order (highest to lowest)
+1. `getByRole()` — tests behavior, survives CSS/ID changes
+2. `getByLabel()` — tied to accessible form labels
+3. `getByPlaceholder()` — tied to input hint text
+4. `getByText()` — matches visible content
+5. `getByTestId()` — fallback when no semantic option exists
+6. **Escape hatch**: narrowly-scoped CSS selector — only when 1–5 are genuinely impossible
+
+## Rules
+- All locators must be `readonly` properties assigned in the constructor
+- Scope component locators to a parent (e.g., `page.getByRole('navigation').getByRole('link', ...)`)
+- Prefer exact matching where possible (`{ exact: true }`)
+
+## Forbidden
+- **XPath** — no exceptions
+- **CSS class selectors** (`.btn-primary`) — require justification comment
+- **ID selectors** (`#submit`) — require justification comment
+
+## Correct Example
+```typescript
+this.submitButton = page.getByRole('button', { name: 'Sign in' });
+this.usernameInput = page.getByLabel('Username');
+```
+
+## Incorrect Example
+```typescript
+// BAD: XPath
+this.submitButton = page.locator('//button[@type="submit"]');
+// BAD: CSS class without justification
+this.submitButton = page.locator('.btn-primary');
+```

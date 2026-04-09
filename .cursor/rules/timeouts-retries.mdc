@@ -1,0 +1,54 @@
+---
+description: Timeout hierarchy, retry strategy, and test lifecycle annotations
+globs: ["tests/**/*.ts", "playwright.config.ts"]
+---
+
+# Timeouts & Retries
+
+## Timeout Hierarchy
+| Timeout | Value | Config key |
+|---|---|---|
+| Test timeout | 60s | `timeout` |
+| Expect timeout | 10s | `expect.timeout` |
+| Action timeout | 15s | `use.actionTimeout` |
+| Navigation timeout | 30s | `use.navigationTimeout` |
+
+## Rules
+- Use `test.slow()` for known slow tests (triples timeout automatically)
+- Use `test.setTimeout(ms)` only when a specific value is needed
+- Use per-assertion timeout: `await expect(locator).toBeVisible({ timeout: 30_000 })`
+- Never use `page.waitForTimeout()` (hard wait) — use web-first assertions instead
+
+## Retry Strategy
+- CI: `retries: 2` (catches transient failures)
+- Local: `retries: 0` (immediate feedback)
+- Traces captured `on-first-retry` for debugging
+
+## Test Annotations
+```typescript
+// Known broken — tracked, not silently skipped
+test.fixme('should render chart', async ({ page }) => {
+    // TODO: Blocked by issue #1234
+});
+
+// Known slow — timeout tripled
+test('should export 10k rows', { tag: '@slow' }, async ({ page }) => {
+    test.slow();
+});
+
+// Serial — when order matters (use sparingly)
+test.describe('Wizard', () => {
+    test.describe.configure({ mode: 'serial' });
+    test('step 1', async () => {});
+    test('step 2', async () => {});
+});
+```
+
+## Incorrect Patterns
+```typescript
+// BAD: hard wait
+await page.waitForTimeout(5000);
+
+// BAD: test.skip instead of test.fixme
+test.skip('broken test', async () => {});
+```

@@ -1,0 +1,47 @@
+---
+description: Test standards for the Page → Flow → Spec architecture
+globs: ["tests/**/*.ts"]
+---
+
+# Test Standards
+
+## Architecture: Page → Flow → Spec
+- **Pages**: DOM interaction only (locators + atomic actions)
+- **Flows**: Business workflow orchestration (compose page actions)
+- **Specs**: Test scenarios (own all assertions)
+
+## Spec Rules
+- Import `test` and `expect` from `fixtures/base.fixture.ts`
+- Use flows for all multi-step actions
+- All assertions use web-first patterns: `await expect(locator).toBeVisible()`
+- Use `test.step()` for logical grouping (Given/When/Then)
+- Use `expect.soft()` for non-critical assertions that shouldn't stop the test
+- No direct DOM interactions (`page.locator()`, `page.getByRole()`) in specs
+  - Exception: accessing fixture locators for assertions (`expect(loginPage.errorMessage)`)
+
+## Tagging
+- Every test must have at least one tag
+- Tags: `@smoke`, `@regression`, `@critical`, `@slow`, `@visual`, `@a11y`, `@api`
+- Apply via `test('name', { tag: '@smoke' }, async () => {})`
+- Apply to describe: `test.describe('name', { tag: '@critical' }, () => {})`
+
+## Annotations
+- `test.fixme()` for known broken tests (not `test.skip()`)
+- `test.slow()` for known slow tests (triples timeout)
+- `test.describe.configure({ mode: 'serial' })` only when tests share state
+
+## Correct Example
+```typescript
+import { test, expect } from '../../fixtures/base.fixture.js';
+
+test.describe('Login', { tag: '@critical' }, () => {
+    test('should login successfully', { tag: '@smoke' }, async ({ authFlow, homePage }) => {
+        await test.step('Given the user logs in', async () => {
+            await authFlow.loginAs(user, pass);
+        });
+        await test.step('Then the home page loads', async () => {
+            await expect(homePage.welcomeHeading).toBeVisible();
+        });
+    });
+});
+```

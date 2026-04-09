@@ -1,0 +1,43 @@
+---
+description: Percy visual regression testing rules
+globs: ["tests/visual/**/*.ts"]
+---
+
+# Visual Regression Testing (Percy)
+
+## Setup
+- Uses `@percy/playwright` for snapshot capture
+- Percy CLI (`@percy/cli`) wraps test execution
+- `PERCY_TOKEN` required as environment variable (never committed)
+
+## Rules
+- Tag all visual tests with `@visual`
+- Run through `percy exec`: `npx percy exec -- npx playwright test --tag @visual`
+- Use `percyCSS` to hide dynamic content (timestamps, avatars, animations)
+- Use descriptive snapshot names: `'Dashboard - Full Page'`
+- Use `fullPage: true` for full-page captures
+- Use `widths: [375, 768, 1280]` for responsive testing
+
+## Correct Example
+```typescript
+import { test } from '../../fixtures/base.fixture.js';
+
+test.describe('Visual Tests', { tag: '@visual' }, () => {
+    test('dashboard renders correctly', async ({ page }) => {
+        await page.goto('/dashboard');
+        // Dynamic import for CJS/ESM compatibility
+        const percy = await import('@percy/playwright');
+        const snapshot = percy.default;
+        await snapshot(page, 'Dashboard - Full Page', {
+            fullPage: true,
+            percyCSS: '[data-testid="timestamp"] { visibility: hidden; }',
+        });
+    });
+});
+```
+
+## Baseline Management
+- Percy manages baselines in the cloud
+- First run on a new branch uses the base branch as baseline
+- Approved diffs become the new baseline
+- No snapshot files in the repository

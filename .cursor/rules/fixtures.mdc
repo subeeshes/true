@@ -1,0 +1,40 @@
+---
+description: Playwright fixture creation and registration rules
+globs: ["fixtures/**/*.ts"]
+---
+
+# Fixtures
+
+## Base Fixture (`fixtures/base.fixture.ts`)
+- Extends `test` from `@playwright/test`
+- Registers all page objects and flows as fixtures
+- Re-exports `test` and `expect`
+
+## Rules
+- Every new page or flow must be registered in `base.fixture.ts`
+- Pages receive `{ page }` from Playwright
+- Flows receive page fixtures (not raw `page`)
+- Type definitions use separate `PageFixtures` and `FlowFixtures` types
+
+## Adding a New Fixture
+1. Create the page/flow class
+2. Add a type entry to `PageFixtures` or `FlowFixtures`
+3. Add a fixture factory in `base.extend<>()`
+4. Import the class at the top of `base.fixture.ts`
+
+## Correct Example
+```typescript
+export const test = base.extend<PageFixtures & FlowFixtures>({
+    loginPage: async ({ page }, use) => {
+        await use(new LoginPage(page));
+    },
+    authFlow: async ({ loginPage }, use) => {
+        await use(new AuthFlow(loginPage));
+    },
+});
+```
+
+## Key Import Rule
+- UI/E2E specs: `import { test, expect } from '../../fixtures/base.fixture.js'`
+- API-only specs: `import { test, expect } from '@playwright/test'` (exception)
+- Setup files: `import { test as setup } from '@playwright/test'` (exception)

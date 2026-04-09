@@ -1,0 +1,51 @@
+---
+description: Page Object Model structure and rules
+globs: ["pages/**/*.ts"]
+---
+
+# Page Objects
+
+## Structure
+- One class per page or reusable component
+- Constructor receives `Page` and assigns all locators
+- All locators are `readonly` Playwright `Locator` objects
+- Methods are atomic single-page actions (fill, click, read)
+- Every public method has an explicit `Promise<void>` or `Promise<string>` return type
+
+## Rules
+- **No assertions**: pages never call `expect()`
+- **No business logic**: no conditional workflows, no multi-page sequences
+- **Single-page navigation only**: a `navigate()` method goes to its own URL
+- Cross-page navigation belongs in flows
+- Import `Page` and `Locator` types from `@playwright/test`
+
+## File Naming
+- Pages: `{name}.page.ts` → `LoginPage`
+- Components: `pages/components/{name}.component.ts` → `NavbarComponent`
+
+## Correct Example
+```typescript
+import { type Locator, type Page } from '@playwright/test';
+
+export class LoginPage {
+    readonly page: Page;
+    readonly usernameInput: Locator;
+
+    constructor(page: Page) {
+        this.page = page;
+        this.usernameInput = page.getByLabel('Username');
+    }
+
+    async fillUsername(username: string): Promise<void> {
+        await this.usernameInput.fill(username);
+    }
+}
+```
+
+## Incorrect Example
+```typescript
+// BAD: assertion in page object
+async verifyLoggedIn(): Promise<void> {
+    await expect(this.welcomeHeading).toBeVisible(); // WRONG
+}
+```

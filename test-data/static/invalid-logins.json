@@ -1,0 +1,5 @@
+[
+    { "username": "", "password": "pass123", "reason": "empty username" },
+    { "username": "user", "password": "", "reason": "empty password" },
+    { "username": "a", "password": "b", "reason": "too short" }
+]

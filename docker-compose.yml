@@ -1,0 +1,13 @@
+services:
+    playwright:
+        build: .
+        init: true
+        ipc: host
+        environment:
+            - CI=true
+            - TEST_ENV=${TEST_ENV:-local}
+            - PERCY_TOKEN=${PERCY_TOKEN:-}
+        volumes:
+            - ./playwright-report:/app/playwright-report
+            - ./test-results:/app/test-results
+        command: npx playwright test
